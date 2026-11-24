@@ -79,8 +79,21 @@ class RedSocial:
           - si no                   -> la añade EN LAS DOS LISTAS, m += 1, devuelve True
         Coste: O(grado(a)) por la comprobación de duplicado.
         """
-        # TODO: implementar
-        raise NotImplementedError("Ejercicio 1: anadir_amistad")
+        numero_a = self._id(a)
+        numero_b = self._id(b)
+        
+        if a == b:
+            raise ValueError("No hay lazos")
+        
+        if numero_b in self._ady[numero_a]:
+            return False
+            
+        self._ady[numero_a].append(numero_b)
+        self._ady[numero_b].append(numero_a)
+        
+        self._m += 1
+        return True
+        
 
     def amigos_en_comun(self, a, b):
         """Amigos de a que también lo son de b, en el orden de la lista de a.
@@ -88,8 +101,19 @@ class RedSocial:
         Pista: pasa los amigos de b a un set y recorre los de a.
         Coste: O(grado(a) + grado(b)) esperado. Nada de dos bucles anidados.
         """
-        # TODO: implementar
-        raise NotImplementedError("Ejercicio 1: amigos_en_comun")
+        
+        conjunto_amigos_b = set(self._ady[self._id(b)])
+        
+        conjunto_amigos_a = set(set(self._ady[self._id(a)]))
+        
+        interseccion_conjuntos = conjunto_amigos_a.intersection(conjunto_amigos_b)
+        
+        resultado = []
+        
+        for amigo in interseccion_conjuntos:
+            resultado.append(self._nombres[amigo])
+            
+        return resultado
 
     # ------------------------------------------------------------ Ejercicio 2
     def etiquetas_de_grupo(self):
@@ -104,8 +128,38 @@ class RedSocial:
         recursión. Hay un test con una cadena de 100 000 personas.
         Coste: O(n + m).
         """
-        # TODO: implementar
-        raise NotImplementedError("Ejercicio 2: etiquetas_de_grupo")
+        
+        n = len(self._nombres)
+        lista_grupos = n* [-1]
+        
+        grupo = 0
+        
+        for nombre_amigo in self._nombres:
+            id_amigo = self._id(nombre_amigo)
+            if lista_grupos[id_amigo] != -1:
+                continue
+            
+            pila = []
+            pila.append(id_amigo)
+            
+            while (pila != []):
+                persona_a_comprobar = pila[-1]
+                lista_grupos[persona_a_comprobar] = grupo
+                pila.pop()
+                
+                for vecino in self._ady[persona_a_comprobar]:
+                    if lista_grupos[vecino] != -1:
+                        continue
+                    
+                    lista_grupos[vecino] = grupo
+                    
+                    pila.append(vecino)
+            
+            grupo += 1
+        
+        return lista_grupos
+                
+                
 
     def grupos(self):
         """Lista de grupos; cada grupo, la lista de sus nombres por número. O(n + m)."""
@@ -132,8 +186,35 @@ class RedSocial:
         un collections.deque (popleft es O(1); list.pop(0) es O(n)); y se marca
         al METER en la cola. Coste: O(n + m).
         """
-        # TODO: implementar
-        raise NotImplementedError("Ejercicio 3: _bfs")
+        
+        
+        n = len(self._nombres)
+        
+        distancia = n*[-1]
+        padre = n*[-1]
+        
+        distancia[origen] = 0
+        
+        
+
+        cola = deque()
+        cola.append(origen)
+            
+        while cola:
+            persona_a_comprobar = cola[0]
+            cola.popleft()
+            distancia[persona_a_comprobar] = distancia[padre[persona_a_comprobar]] +1
+            
+            for vecino in self._ady[persona_a_comprobar]:
+                if padre[vecino] != -1 and vecino != origen:
+                    continue
+                    
+                cola.append(vecino)
+                padre[vecino] = persona_a_comprobar
+                    
+        return distancia, padre
+        
+        
 
     def separacion(self, a, b):
         """Grados de separación entre a y b: amistades del camino más corto, -1 si no hay."""
@@ -157,8 +238,16 @@ class RedSocial:
         [a] si a == b; [] si no están conectados. Usa _bfs y sigue `padre`
         hacia atrás desde b; luego dale la vuelta. Coste: O(n + m).
         """
-        # TODO: implementar
-        raise NotImplementedError("Ejercicio 3: cadena")
+        if a == b:
+            return [a]
+        
+        distancia, padre = self._bfs(a)
+        
+        if padre[b] == -1:
+            return []
+        
+        
+        
 
     # -------------------------------------------------------- Ejercicio extra
     def sugerencias(self, nombre):
