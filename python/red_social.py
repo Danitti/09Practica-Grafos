@@ -176,7 +176,7 @@ class RedSocial:
         return grupo[u] == grupo[v]
 
     # ------------------------------------------------------------ Ejercicio 3
-    def _bfs(self, origen):
+    def _bfs(self, origen: int):
         """BFS desde el número `origen`. Devuelve (dist, padre), dos listas de longitud n.
 
         dist[v]  = mínimo número de amistades para llegar de origen a v (-1 si no se llega)
@@ -191,24 +191,20 @@ class RedSocial:
         n = len(self._nombres)
         
         distancia = n*[-1]
-        padre = n*[-1]
-        
-        distancia[origen] = 0
-        
-        
+        padre = n*[-1]    
 
         cola = deque()
         cola.append(origen)
+        distancia[origen] = 0
             
         while cola:
             persona_a_comprobar = cola[0]
             cola.popleft()
-            distancia[persona_a_comprobar] = distancia[padre[persona_a_comprobar]] +1
-            
             for vecino in self._ady[persona_a_comprobar]:
-                if padre[vecino] != -1 and vecino != origen:
+                if distancia[vecino] != -1 or vecino == origen:
                     continue
-                    
+                
+                distancia[vecino] = distancia[persona_a_comprobar] +1
                 cola.append(vecino)
                 padre[vecino] = persona_a_comprobar
                     
@@ -232,19 +228,34 @@ class RedSocial:
                 salida[d].append(self._nombres[i])
         return salida
 
-    def cadena(self, a, b):
+    def cadena(self, a: str, b: str):
         """Cadena de presentaciones más corta de a a b: [a, ..., b].
 
         [a] si a == b; [] si no están conectados. Usa _bfs y sigue `padre`
         hacia atrás desde b; luego dale la vuelta. Coste: O(n + m).
         """
-        if a == b:
+        
+        if (a == b):
             return [a]
         
-        distancia, padre = self._bfs(a)
+        num_a = self._id(a)
+        num_b = self._id(b)
+        distancia_bfs, padres_bfs = self._bfs(num_a)
         
-        if padre[b] == -1:
+        if distancia_bfs[num_b] == -1:
             return []
+        
+        cadena_final = [b]
+        
+        while (padres_bfs[self._id(cadena_final[-1])] != -1):
+            num_padre = padres_bfs[self._id(cadena_final[-1])]
+            padre = self._nombres[num_padre]
+            cadena_final.append(padre)
+        
+        
+        
+        cadena_final = list(reversed(cadena_final))
+        return cadena_final
         
         
         
